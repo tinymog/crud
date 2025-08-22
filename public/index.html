@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUD Usuários</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: white;
+      margin-top: 40px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 15px 0;
+      font-size: 18px;
+      color: #34495e;
+    }
+
+    input {
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 6px rgba(52, 152, 219, 0.3);
+      outline: none;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 5px;
+    }
+
+    button:hover {
+      background: #2980b9;
+    }
+
+    .user-list {
+      margin-top: 20px;
+    }
+
+    .user-card {
+      background: #f8f9fa;
+      border: 1px solid #e1e4e8;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .user-info {
+      font-size: 15px;
+    }
+
+    .action-buttons button {
+      background: #e74c3c;
+      margin-left: 5px;
+    }
+
+    .action-buttons button:hover {
+      background: #c0392b;
+    }
+
+    .action-buttons .edit {
+      background: #27ae60;
+    }
+
+    .action-buttons .edit:hover {
+      background: #1e8449;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Gerenciamento de Usuários</h1>
+
+    <h2>Criar novo usuário</h2>
+    <input id="name" placeholder="Digite o Nome:" required>
+    <input id="email" placeholder="Digite o Email:" required>
+    <button type="button" onclick="createUser()">Criar</button>
+
+    <h2>Lista de Usuários</h2>
+    <div id="userList" class="user-list"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    async function fetchUsers() {
+      const res = await fetch('/users');
+      const users = await res.json();
+      const list = document.getElementById('userList');
+      list.innerHTML = '';
+
+      users.forEach(user => {
+        const div = document.createElement('div');
+        div.className = 'user-card';
+        div.innerHTML = `
+          <div class="user-info">
+            <strong>${user.name}</strong><br>
+            <small>${user.email}</small>
+          </div>
+          <div class="action-buttons">
+            <button onclick="deleteUser(${user.id})">Excluir</button>
+            <button class="edit" onclick="editUser(${user.id}, '${user.name}', '${user.email}')">Editar</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    async function createUser() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+
+      if (!name || !email) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      await fetch('/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      });
+
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      fetchUsers();
+    }
+
+    async function deleteUser(id) {
+      await fetch(`/users/${id}`, { method: 'DELETE' });
+      fetchUsers();
+    }
+
+    async function editUser(id, currentName, currentEmail) {
+      const name = prompt('Novo Nome:', currentName);
+      const email = prompt('Novo Email:', currentEmail);
+
+      if (!name || !email) return;
+
+      await fetch(`/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      });
+
+      fetchUsers();
+    }
+
+    fetchUsers();
+  </script>
+</body>
+
+</html>
